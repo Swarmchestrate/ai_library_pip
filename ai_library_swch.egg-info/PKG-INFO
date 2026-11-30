@@ -2,7 +2,7 @@ Metadata-Version: 2.4
 Name: ai-library-swch
 Version: 1.0.1
 Summary: AI helper utilities and models
-Requires-Python: ==3.12.3
+Requires-Python: >=3.12.0
 Description-Content-Type: text/markdown
 Requires-Dist: annotated-types==0.7.0
 Requires-Dist: anyio==4.13.0
@@ -148,6 +148,7 @@ predictions shape:
             ...
             },
 {node_id_2: ...}, 
+{composite: ...}, 
 * goes on like this* 
 first_predicted: FIRST_TIMESTAMP
 last_predicted: LAST_TIMESTAMP
@@ -162,6 +163,10 @@ apply_adwin()
 ```
 - returns true, if model drift was found since last call
 - returns false else
+- saves result to saved_files_dir/last_adwin_result.pkl
+- play around with adwin_delta
+    - low: less sensitive
+    - hight: more sensitive but also more false alarms
 
 ### Cron Scheduling
 Add_to_cron creates a cron job that runs the train function in intervals.
@@ -276,7 +281,8 @@ from ai_library import ingest
 from ai_library import train,infer, show_config, update_config
 import numpy as np
 
-paths = ["~/.local/share/ai_library/data_synth.parquet", "~/.local/share/ai_library/inference_data_synth.parquet, "~/.local/share/ai_library/saved_models_synth/adwin_state.pkl"] #update these to your config paths
+paths = ["~/.local/share/ai_library/data_synth.parquet", "~/.local/share/ai_library/inference_data_synth.parquet, "~/.local/share/ai_library/saved_models_synth/adwin_state.pkl"] 
+#update these to your config paths
 import os
 for path in paths:
     file_path = os.path.expanduser(path)
@@ -344,7 +350,7 @@ from ai_library import apply_adwin
 train()
 predictions = infer()
 
-for i in range(200):
+for i in range(24):
     num_points = random.randint(3, 8)
     
     # Generate synchronized data
@@ -364,7 +370,7 @@ for i in range(200):
 predictions = infer()
 print(apply_adwin()) #should be false, no data drift added
 
-for i in range(200):
+for i in range(24):
     num_points = random.randint(3, 8)
     
     # Generate synchronized data
@@ -385,7 +391,7 @@ predictions = infer()
 print(apply_adwin()) #should still be false, no data drift added
 
 
-for i in range(200):
+for i in range(24):
     num_points = random.randint(3, 8)
     
     # Generate synchronized data
@@ -405,11 +411,11 @@ for i in range(200):
     # Update start timestamp for the next batch cleanly
     start_timestamp = raw_data[ips[0]][-1]["timestamp"] + 15.0
 
-predictions = infer() #now it should become true
+predictions = infer() #now it should become true (big pred error shift)
 print(apply_adwin())
 
 
-for i in range(200):
+for i in range(24):
     num_points = random.randint(3, 8)
     
     # Generate synchronized data
@@ -430,10 +436,10 @@ for i in range(200):
     start_timestamp = raw_data[ips[0]][-1]["timestamp"] + 15.0
 
 predictions = infer()
-print(apply_adwin())
+print(apply_adwin()) #from here on prediction error shift might not be large, so False is also fine
 
 
-for i in range(200):
+for i in range(24):
     num_points = random.randint(3, 8)
     
     # Generate synchronized data

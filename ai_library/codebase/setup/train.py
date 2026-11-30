@@ -1,11 +1,11 @@
 import pandas as pd
 from ..models.gmlp_class import gMLP_pipeline
-from ..models.xgb_class import XGBoost_pipeline
 import yaml
 from ..models.iTransformer_class import iTransformer_pipeline
 from ..helpers.pivot_df import pivot_df
 from ..helpers.config_helper import validate_config
 import matplotlib.pyplot as plt
+from ..setup.ingest import load_ingested_data
 
 def get_last_window_data_and_train():
     config = validate_config()
@@ -22,10 +22,17 @@ def get_last_window_data_and_train():
     if pipeline_type == "gmlp":
         pipeline = gMLP_pipeline()
     elif pipeline_type == "xgb":
+        try:
+            from ..models.xgb_class import XGBoost_pipeline
+        except ImportError as exc:
+            raise ImportError(
+                f"Failed to load XGBoost pipeline ({exc}). "
+                "Ensure 'xgboost' and '..models.xgb_class' are available."
+            ) from exc
         pipeline = XGBoost_pipeline()
     elif pipeline_type == "itransformer":
         pipeline = iTransformer_pipeline()
-    df = pd.read_parquet(parquet_path)
+    df = load_ingested_data()
     #print(df.head())
     # Basic safety checks: parquet should contain time column and enough rows
     if df.empty:

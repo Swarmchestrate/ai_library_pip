@@ -17,6 +17,7 @@ _LAZY_MAP = {
 	"infer": (".codebase.setup.infer", "inference"),
 	"ingest": (".codebase.setup.ingest", "ingest_metrics"),
 	"apply_adwin":  (".codebase.helpers.adwin", "apply_adwin"),
+	"load_ingested_data": (".codebase.setup.ingest", "load_ingested_data")
 }
 
 

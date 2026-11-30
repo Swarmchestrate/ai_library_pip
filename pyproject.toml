@@ -7,7 +7,7 @@ name = "ai-library-swch"
 version = "1.0.1"
 description = "AI helper utilities and models"
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = "==3.12.3"
+requires-python = ">=3.12.0"
 dependencies = [
 	"annotated-types==0.7.0",
 	"anyio==4.13.0",

@@ -8,10 +8,10 @@ import yaml
 # Use package-relative imports to be import-safe when the package is installed.
 from ..models.iTransformer_class import iTransformer_pipeline
 from ..models.gmlp_class import gMLP_pipeline
-from ..models.xgb_class import XGBoost_pipeline
 from ..helpers.pivot_df import pivot_df
 from ..helpers.config_helper import validate_config
 from ..helpers.inference_to_parquet import ingest_to_inference_parquet
+from ..setup.ingest import load_ingested_data
 
 def inference():
     config = validate_config()
@@ -36,6 +36,13 @@ def inference():
         pipeline.conformal_q = pickle.load(open(os.path.join(saved_files_dir, "conformal_q_gmlp.pkl"), "rb"))
         pipeline.target_names = pickle.load(open(os.path.join(saved_files_dir, "target_names_gmlp.pkl"), "rb"))
     elif pipeline_type == "xgb":
+        try:
+            from ..models.xgb_class import XGBoost_pipeline
+        except ImportError as exc:
+            raise ImportError(
+                f"Failed to load XGBoost pipeline ({exc}). "
+                "Ensure 'xgboost' and '..models.xgb_class' are available."
+            ) from exc
         pipeline = XGBoost_pipeline()
         #print("loading xgboost model from", os.path.join(saved_files_dir, "trained_model_xgb.pkl"))
         pipeline.model = pickle.load(open(os.path.join(saved_files_dir, "trained_model_xgb.pkl"), "rb"))
@@ -64,7 +71,7 @@ def inference():
     else:
         raise ValueError(f"Unsupported pipeline type: {pipeline_type}")
     data_frequency = pd.to_timedelta(config.get("data_frequency"))
-    df = pd.read_parquet(config["parquet_path"])
+    df = load_ingested_data()
     max_ts = df["ts"].max().floor(data_frequency)
     df = pivot_df(df)
     if "ts" not in df.columns and df.index.name == "ts":
