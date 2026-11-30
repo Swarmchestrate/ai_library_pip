@@ -5,6 +5,7 @@ import uuid
 from ..helpers.config_helper import validate_config
 import os
 import glob
+import pyarrow.dataset as ds
 
 def ingest_metrics(metric_name, metrics, mode = "raw"):
     if mode not in ["raw", "composite"]:
@@ -45,16 +46,30 @@ def ingest_metrics(metric_name, metrics, mode = "raw"):
     return output_path
 
 def load_ingested_data() -> pd.DataFrame:
+    COLUMNS = ["ts", "node_ip", "metric_name", "metric_value"]
     config = validate_config()
     parquet_dir = os.path.expanduser(config["parquet_path"])
-    files = glob.glob(os.path.join(parquet_dir, "*.parquet"))
+
+    if not os.path.isdir(parquet_dir):
+        empty = pd.DataFrame(columns=COLUMNS)
+        empty["ts"] = pd.to_datetime(empty["ts"], utc=True)
+        return empty
+
+    files = [
+        os.path.join(parquet_dir, name)
+        for name in os.listdir(parquet_dir)
+        if name.endswith(".parquet")
+    ]
     if not files:
-        return pd.DataFrame(columns=["ts", "node_ip", "metric_name", "metric_value"])
-    files.sort(key=lambda p: os.stat(p).st_mtime)
-    dfs = [pd.read_parquet(f) for f in files]
-    df = pd.concat(dfs, ignore_index=True)
-    
+        empty = pd.DataFrame(columns=COLUMNS)
+        empty["ts"] = pd.to_datetime(empty["ts"], utc=True)
+        return empty
+
+    files.sort(key=lambda p: (os.stat(p).st_mtime_ns, os.path.basename(p)))
+    table = ds.dataset(files, format="parquet").to_table()
+    df = table.to_pandas()
+
     df["ts"] = pd.to_datetime(df["ts"], utc=True)
     df = df.drop_duplicates(subset=["ts", "node_ip", "metric_name"], keep="last")
     df = df.sort_values(by="ts").reset_index(drop=True)
-    return df
+    return df[COLUMNS]

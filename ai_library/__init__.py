@@ -17,9 +17,9 @@ _LAZY_MAP = {
 	"infer": (".codebase.setup.infer", "inference"),
 	"ingest": (".codebase.setup.ingest", "ingest_metrics"),
 	"apply_adwin":  (".codebase.helpers.adwin", "apply_adwin"),
-	"load_ingested_data": (".codebase.setup.ingest", "load_ingested_data")
+	"load_ingested_data": (".codebase.setup.ingest", "load_ingested_data"),
+	"load_inference_data":  (".codebase.helpers.inference_to_parquet", "load_ingested_data"),
 }
-
 
 def __getattr__(name: str):
 	if name in _LAZY_MAP:

@@ -5,6 +5,8 @@ import pickle
 from river import drift
 from ..helpers.pivot_df import pivot_df
 from ..helpers.to_saved_files import atomic_save
+from ..helpers.inference_to_parquet import load_ingested_data as load_inference_data
+from ..setup.ingest import load_ingested_data as load_data
 
 def load_parquet(parquet_path):
     if not os.path.exists(parquet_path):
@@ -34,15 +36,30 @@ def apply_adwin():
     os.makedirs(saved_files_dir, exist_ok=True)
     state_path = os.path.join(saved_files_dir, "adwin_state.pkl")
     result_path = os.path.join(saved_files_dir, "last_adwin_result.pkl")
-    parquet_path = os.path.expanduser(config.get("parquet_path"))
-    parquet_path_inference = os.path.expanduser(config.get("inference_parquet_path"))
     try:
-        df_true = load_parquet(parquet_path)
+        freq = config.get("data_frequency")
+        df_true = load_data()
         df_true = pivot_df(df_true)
-        df_true = df_true.set_index("ts").interpolate("linear").bfill().ffill().reset_index()
-        df_preds = load_parquet(parquet_path_inference)
-    except:
-        print ("Dataframes are empty. Cannot apply adwin")
+        df_true = (
+            df_true.set_index("ts")
+            .resample(freq)
+            .mean()
+            .interpolate("linear")
+            .bfill()
+            .ffill()
+            .reset_index()
+        )
+
+        df_preds = load_inference_data()
+        df_preds = (
+            df_preds.set_index("ts")
+            .resample(freq)
+            .mean()
+            .reset_index()
+        )
+        
+    except Exception as exc:
+        print(f"Cannot apply adwin ({type(exc).__name__}): {exc}")
         atomic_save(False, final_path=result_path)
         return False
     #find an adwin window where both dataframes have the same timestamps
