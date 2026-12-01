@@ -281,7 +281,7 @@ from ai_library import ingest
 from ai_library import train,infer, show_config, update_config
 import numpy as np
 
-paths = ["~/.local/share/ai_library/data_synth.parquet", "~/.local/share/ai_library/inference_data_synth.parquet, "~/.local/share/ai_library/saved_models_synth/adwin_state.pkl"] 
+paths = ["~/.local/share/ai_library/data_synth", "~/.local/share/ai_library/inference_data_synth, "~/.local/share/ai_library/saved_models_synth/adwin_state.pkl"] 
 #update these to your config paths
 import os
 for path in paths:
@@ -412,54 +412,6 @@ for i in range(24):
     start_timestamp = raw_data[ips[0]][-1]["timestamp"] + 15.0
 
 predictions = infer() #now it should become true (big pred error shift)
-print(apply_adwin())
-
-
-for i in range(24):
-    num_points = random.randint(3, 8)
-    
-    # Generate synchronized data
-    raw_data, comp_data = generate_synchronized_data(
-        ip_addresses=ips, 
-        num_points=num_points, 
-        start_timestamp=start_timestamp, 
-        interval=12.0,
-        offset=30.0,
-        amplitude=20.0,
-        period=1500.0
-    )
-    # Ingest metrics
-    ingest("cpu_usage", raw_data, mode="raw")
-    ingest("cpu_usage", comp_data, mode="composite")
-    
-    # Update start timestamp for the next batch cleanly
-    start_timestamp = raw_data[ips[0]][-1]["timestamp"] + 15.0
-
-predictions = infer()
-print(apply_adwin()) #from here on prediction error shift might not be large, so False is also fine
-
-
-for i in range(24):
-    num_points = random.randint(3, 8)
-    
-    # Generate synchronized data
-    raw_data, comp_data = generate_synchronized_data(
-        ip_addresses=ips, 
-        num_points=num_points, 
-        start_timestamp=start_timestamp, 
-        interval=12.0,
-        offset=20.0,
-        amplitude=80.0,
-        period=1000.0
-    )
-    # Ingest metrics
-    ingest("cpu_usage", raw_data, mode="raw")
-    ingest("cpu_usage", comp_data, mode="composite")
-    
-    # Update start timestamp for the next batch cleanly
-    start_timestamp = raw_data[ips[0]][-1]["timestamp"] + 15.0
-
-predictions = infer()
 print(apply_adwin())
 
 ```

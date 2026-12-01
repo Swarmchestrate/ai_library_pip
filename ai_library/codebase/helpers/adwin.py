@@ -7,7 +7,61 @@ from ..helpers.pivot_df import pivot_df
 from ..helpers.to_saved_files import atomic_save
 from ..helpers.inference_to_parquet import load_ingested_data as load_inference_data
 from ..setup.ingest import load_ingested_data as load_data
+import math
+import matplotlib.pyplot as plt
+'''
+def plot_all_columns(df_true, df_preds, output_path="adwin_columns.png"):
+    true_indexed = df_true.set_index("ts").sort_index()
+    pred_indexed = df_preds.set_index("ts").sort_index()
 
+    all_cols = sorted(set(true_indexed.columns) | set(pred_indexed.columns))
+    if not all_cols:
+        raise ValueError("No metric columns found to plot.")
+
+    n_cols = 2
+    n_rows = math.ceil(len(all_cols) / n_cols)
+
+    fig, axes = plt.subplots(
+        n_rows,
+        n_cols,
+        figsize=(14, max(3.5 * n_rows, 4)),
+        squeeze=False,
+    )
+    flat_axes = axes.flatten()
+
+    for idx, col in enumerate(all_cols):
+        ax = flat_axes[idx]
+
+        if col in true_indexed.columns:
+            ax.plot(
+                true_indexed.index,
+                true_indexed[col],
+                label="true",
+                linewidth=1.5,
+            )
+
+        if col in pred_indexed.columns:
+            ax.plot(
+                pred_indexed.index,
+                pred_indexed[col],
+                label="pred",
+                linestyle="--",
+                linewidth=1.5,
+            )
+
+        ax.set_title(col)
+        ax.set_xlabel("ts")
+        ax.legend(loc="best")
+        ax.grid(True, alpha=0.3)
+
+    # Hide unused subplot slots when column count is odd
+    for ax in flat_axes[len(all_cols) :]:
+        ax.set_visible(False)
+
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=150)
+    plt.close(fig)
+'''
 def load_parquet(parquet_path):
     if not os.path.exists(parquet_path):
         raise FileNotFoundError(f"Parquet file not found at {parquet_path}")
@@ -57,7 +111,9 @@ def apply_adwin():
             .mean()
             .reset_index()
         )
-        
+        #plot_all_columns(df_true, df_preds)
+
+
     except Exception as exc:
         print(f"Cannot apply adwin ({type(exc).__name__}): {exc}")
         atomic_save(False, final_path=result_path)

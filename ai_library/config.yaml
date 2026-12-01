@@ -46,4 +46,4 @@ inference_parquet_path: "~/.local/share/ai_library/inference_data_synth" #dir
 saved_files_dir: "~/.local/share/ai_library/saved_models_synth"
 parquet_train_size: 100000
 conf_q_alpha: 0.05
-adwin_delta: 0.001
+adwin_delta: 0.0005
