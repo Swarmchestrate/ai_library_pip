@@ -1,7 +1,7 @@
 Metadata-Version: 2.4
 Name: ai-library-swch
-Version: 1.0.1
-Summary: AI helper utilities and models
+Version: 1.0.2
+Summary: AI helper utilities and models, updated dependencies, restrictions and data storage
 Requires-Python: <3.13,>=3.12
 Description-Content-Type: text/markdown
 Requires-Dist: annotated-types==0.7.0
@@ -167,6 +167,14 @@ apply_adwin()
 - play around with adwin_delta
     - low: less sensitive
     - hight: more sensitive but also more false alarms
+
+# Load Data (ingested)
+```python
+from ai_libray import load_ingested_data
+from ai_libray import load_inference_data
+load_ingested_data()
+load_inference_data()
+```
 
 ### Cron Scheduling
 Add_to_cron creates a cron job that runs the train function in intervals.
