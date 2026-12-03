@@ -129,6 +129,14 @@ apply_adwin()
     - low: less sensitive
     - hight: more sensitive but also more false alarms
 
+# Load Data (ingested)
+```python
+from ai_libray import load_ingested_data
+from ai_libray import load_inference_data
+load_ingested_data()
+load_inference_data()
+```
+
 ### Cron Scheduling
 Add_to_cron creates a cron job that runs the train function in intervals.
 ```python
