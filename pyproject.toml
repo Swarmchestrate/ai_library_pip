@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-library-swch"
-version = "1.0.2"
-description = "AI helper utilities and models, updated dependencies, restrictions and data storage"
+version = "1.0.3"
+description = "small fixes (mostly config)"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.12,<3.13"
 dependencies = [

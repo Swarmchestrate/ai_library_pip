@@ -37,7 +37,7 @@ itransformer:
     epochs: 300
     lr: 0.001
     patience: 200
-retrain_frequency: "30m"
+retrain_frequency: "30min"
 data_frequency: "30s"
 #parquet_path: "data/orchestrator_data/data.parquet"
 parquet_path: "~/.local/share/ai_library/data_synth" #dir

@@ -19,7 +19,7 @@ def train_to_cron():
     command = f"cd {working_dir} && {python_path} -m ai_library.codebase.setup.train >> {log_file} 2>&1"
     
     # 3. Define schedule: Every {retrain_frequency} (*/{retrain_frequency} * * * *)
-    cron_schedule = f"*/{retrain_frequency.split('m')[0]} * * * *"
+    cron_schedule = f"*/{retrain_frequency.split('min')[0]} * * * *"
     cron_entry = f"{cron_schedule} {command}"
     
     # 4. Fetch existing crontab
@@ -97,7 +97,7 @@ def _adwin_cron_command():
 def adwin_to_cron():
     config = validate_config()
     retrain_frequency = config.get("retrain_frequency")
-    interval_minutes = retrain_frequency.split("m")[0]
+    interval_minutes = retrain_frequency.split("min")[0]
     cron_schedule = f"*/{interval_minutes} * * * *"
     command = _adwin_cron_command()
     cron_entry = f"{cron_schedule} {command}"

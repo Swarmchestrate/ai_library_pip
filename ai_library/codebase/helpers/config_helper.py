@@ -105,8 +105,8 @@ def validate_config(config_path: Optional[Path] = None) -> Dict[str, Any]:
 
     for key in ("data_frequency", "retrain_frequency"):
         value = config.get(key)
-        if not isinstance(value, str) or not re.fullmatch(r"\d+[sm]", value):
-            raise ValueError(f"{key} must be a string like '30s' or '5m', got {value!r}")
+        if not isinstance(value, str) or not re.fullmatch(r"\d+(?:s|min)", value):
+            raise ValueError(f"{key} must be a string like '30s' or '5min', got {value!r}")
 
     # data_dir and saved_files_dir should be non-empty strings
     for dir_key in ("saved_files_dir", "parquet_path"):

@@ -1,7 +1,7 @@
 Metadata-Version: 2.4
 Name: ai-library-swch
-Version: 1.0.2
-Summary: AI helper utilities and models, updated dependencies, restrictions and data storage
+Version: 1.0.3
+Summary: small fixes (mostly config)
 Requires-Python: <3.13,>=3.12
 Description-Content-Type: text/markdown
 Requires-Dist: annotated-types==0.7.0
