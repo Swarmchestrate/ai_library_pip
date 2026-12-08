@@ -1,5 +1,5 @@
 # Application Configuration
-pipeline_type: "xgb"
+pipeline_type: "gmlp"
 window: 288
 horizon: 96
 stride: 96
@@ -44,6 +44,6 @@ parquet_path: "~/.local/share/ai_library/data_synth" #dir
 inference_parquet_path: "~/.local/share/ai_library/inference_data_synth" #dir
 #data_dir: "data/orchestrator_data/collector"
 saved_files_dir: "~/.local/share/ai_library/saved_models_synth"
-parquet_train_size: 100000
+parquet_train_size: null
 conf_q_alpha: 0.05
 adwin_delta: 0.0005
