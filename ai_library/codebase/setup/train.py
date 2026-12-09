@@ -14,7 +14,6 @@ def get_last_window_data_and_train():
     splits = config.get("splits", [0.7, 0.15, 0.15])
     stride = config.get("stride", train_horizon)
     parquet_path = config["parquet_path"]
-    resample_frequency = config["data_frequency"]
     pipeline_type = config["pipeline_type"]
     targets = config["prediction_target"]
     cols_to_drop = config["cols_to_drop"]
@@ -31,7 +30,12 @@ def get_last_window_data_and_train():
             ) from exc
         pipeline = XGBoost_pipeline()
     elif pipeline_type == "itransformer":
-        pipeline = iTransformer_pipeline()
+        d_model= config["itransformer"]["model_params"]["d_model"]
+        n_heads= config["itransformer"]["model_params"]["n_heads"]
+        e_layers= config["itransformer"]["model_params"]["e_layers"]
+        d_ff= config["itransformer"]["model_params"]["d_ff"]
+        dropout= config["itransformer"]["model_params"]["dropout"]
+        pipeline = iTransformer_pipeline(d_model=d_model, n_heads=n_heads, e_layers=e_layers, d_ff=d_ff, dropout=dropout)
     df = load_ingested_data()
     #print(df.head())
     # Basic safety checks: parquet should contain time column and enough rows
